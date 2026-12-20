@@ -1,0 +1,133 @@
+/* Цвета светлой темы */
+body {
+  --bg: #eef1f6;
+  --card: #ffffff;
+  --text: #222222;
+  --muted: #777777;
+  --border: #d6dce5;
+  --table-head: #e6ebf3;
+  --input-bg: #ffffff;
+  --accent: #3b6fd8;
+  --danger: #e05252;
+
+  font-family: Arial, sans-serif;
+  background-color: var(--bg);
+  color: var(--text);
+  margin: 0;
+}
+
+/* Цвета тёмной темы */
+body.dark {
+  --bg: #1d2026;
+  --card: #282c34;
+  --text: #e3e5e8;
+  --muted: #9aa0a8;
+  --border: #3d434d;
+  --table-head: #323843;
+  --input-bg: #1d2026;
+  --accent: #5b8def;
+  --danger: #d9534f;
+}
+
+.container {
+  max-width: 900px;
+  margin: 30px auto;
+  padding: 20px;
+  background-color: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+h1 {
+  margin: 0;
+  color: var(--accent);
+}
+
+.theme-btn {
+  padding: 6px 12px;
+  background-color: transparent;
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.task-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 20px 0 30px;
+}
+
+.task-form input,
+.task-form textarea,
+.task-table select {
+  padding: 8px;
+  font-size: 14px;
+  background-color: var(--input-bg);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+
+.task-table select {
+  padding: 4px;
+}
+
+.task-form textarea {
+  height: 60px;
+}
+
+.task-form button {
+  width: 120px;
+  padding: 8px;
+  background-color: var(--accent);
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.task-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.task-table th,
+.task-table td {
+  border: 1px solid var(--border);
+  padding: 8px;
+  text-align: left;
+}
+
+.task-table th {
+  background-color: var(--table-head);
+}
+
+.delete-btn {
+  background-color: var(--danger);
+  color: white;
+  border: none;
+  border-radius: 4px;
+  padding: 5px 10px;
+  cursor: pointer;
+}
+
+.error {
+  color: var(--danger);
+}
+
+.footer {
+  margin-top: 30px;
+  padding-top: 15px;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 13px;
+  text-align: center;
+}
