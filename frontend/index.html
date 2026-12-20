@@ -7,6 +7,15 @@
     <title>Task Manager</title>
   </head>
   <body>
+    <!-- Применяем тёмную тему сразу, до загрузки React,
+         чтобы при обновлении страницы не было вспышки светлой темы -->
+    <script>
+      try {
+        if (localStorage.getItem('theme') === 'dark') {
+          document.body.classList.add('dark');
+        }
+      } catch (e) {}
+    </script>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

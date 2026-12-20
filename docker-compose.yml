@@ -32,6 +32,11 @@ services:
       DB_USER: postgres
       DB_PASSWORD: postgres
       DB_NAME: task_manager
+      # Для кнопки «Скачать задачи в CSV»: где лежит скрипт и как запускать Python
+      PYTHON_FOLDER: /python
+      PYTHON_PATH: python3
+    volumes:
+      - ./python:/python
     ports:
       - "5000:5000"
     depends_on:

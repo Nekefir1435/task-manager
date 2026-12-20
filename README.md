@@ -37,11 +37,12 @@ task-manager/
 |------|------------|
 | `index.js` | Точка входа. Загружает настройки из `.env`, включает CORS и разбор JSON, подключает маршруты `/tasks`, отвечает 404 на неизвестные адреса и обрабатывает остальные ошибки. |
 | `db.js` | Подключение к PostgreSQL (пул соединений `pg.Pool`) с настройками из `.env`. |
+| `routes/export.js` | Маршрут `GET /export/csv`: запускает Python-скрипт `export_tasks.py` и отдаёт получившийся `tasks.csv` на скачивание (кнопка «Скачать задачи в CSV» на сайте). |
 | `routes/tasks.js` | REST API для задач: получение списка, создание, смена статуса, удаление. Проверяет входные данные и возвращает ошибки 400 / 404 / 500. |
 | `package.json` | Описание проекта, зависимости (express, pg, cors, dotenv) и команда `npm start`. |
 | `package-lock.json` | Точные версии установленных библиотек. |
 | `.env.example` | Пример файла настроек: порт сервера и параметры подключения к базе. |
-| `Dockerfile` | Сборка Docker-образа backend: Node.js, установка зависимостей, запуск `node index.js`. |
+| `Dockerfile` | Сборка Docker-образа backend: Node.js, Python с psycopg2 (для выгрузки CSV), установка зависимостей, запуск `node index.js`. |
 
 ### frontend/
 
@@ -50,7 +51,7 @@ task-manager/
 | `index.html` | HTML-страница с блоком `#root`, в который React выводит приложение. |
 | `src/main.jsx` | Точка входа React: подключает стили и выводит компонент `App`. |
 | `src/App.jsx` | Главный компонент. Хранит список задач, загружает их при открытии страницы, обрабатывает создание, смену статуса и удаление, показывает ошибки. Здесь же переключатели темы (светлая / тёмная) и вида списка (таблица / карточки) и фильтр по статусу. |
-| `src/api.js` | Функции запросов к backend: `getTasks`, `createTask`, `updateTaskStatus`, `deleteTask`. |
+| `src/api.js` | Функции запросов к backend: `getTasks`, `createTask`, `updateTaskStatus`, `deleteTask`, `exportTasksCsv`. |
 | `src/components/TaskForm.jsx` | Форма создания задачи: название (обязательно) и описание. |
 | `src/components/TaskTable.jsx` | Таблица задач: смена статуса через select, кнопка удаления. |
 | `src/components/TaskCards.jsx` | Те же задачи в виде карточек; цвет полоски слева зависит от статуса. |
@@ -188,6 +189,7 @@ npm run dev
 | POST   | `/tasks`      | создать задачу          |
 | PUT    | `/tasks/:id`  | изменить статус задачи  |
 | DELETE | `/tasks/:id`  | удалить задачу          |
+| GET    | `/export/csv` | скачать все задачи в CSV (запускает Python-скрипт) |
 
 Пример создания задачи (тело запроса):
 
@@ -203,6 +205,14 @@ npm run dev
 ---
 
 ## Экспорт задач в CSV (Python)
+
+**Кнопка на сайте.** Нажми «Скачать задачи в CSV» над списком задач — backend запустит
+`python/export_tasks.py` и браузер скачает `tasks.csv`. В Docker всё уже настроено.
+Без Docker нужен установленный Python и `pip install -r python/requirements.txt`;
+если Python запускается не командой `python`, а, например, `py`, добавь в `backend/.env`
+строку `PYTHON_PATH=py`.
+
+**Вручную из консоли:**
 
 ```bash
 cd python

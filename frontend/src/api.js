@@ -42,3 +42,12 @@ export async function deleteTask(id) {
   }
   return response.json();
 }
+
+// Скачать задачи в CSV. Backend запускает Python-скрипт и возвращает файл
+export async function exportTasksCsv() {
+  const response = await fetch(API_URL + '/export/csv');
+  if (!response.ok) {
+    throw new Error('Ошибка при выгрузке в CSV');
+  }
+  return response.blob();
+}

@@ -3,7 +3,7 @@ import TaskForm from './components/TaskForm';
 import TaskTable from './components/TaskTable';
 import TaskCards from './components/TaskCards';
 import StatusFilter from './components/StatusFilter';
-import { getTasks, createTask, updateTaskStatus, deleteTask } from './api';
+import { getTasks, createTask, updateTaskStatus, deleteTask, exportTasksCsv } from './api';
 
 function App() {
   const [tasks, setTasks] = useState([]);
@@ -30,6 +30,23 @@ function App() {
       localStorage.setItem('theme', 'light');
     }
   }, [darkTheme]);
+
+  // Скачиваем CSV: получаем файл с сервера, создаём временную ссылку
+  // и "нажимаем" на неё, чтобы браузер начал скачивание
+  async function handleExport() {
+    try {
+      const file = await exportTasksCsv();
+      const url = URL.createObjectURL(file);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'tasks.csv';
+      link.click();
+      URL.revokeObjectURL(url);
+      setError('');
+    } catch (err) {
+      setError(err.message);
+    }
+  }
 
   function changeView(newView) {
     setView(newView);
@@ -98,6 +115,9 @@ function App() {
       <div className="list-header">
         <h2>Список задач</h2>
         <div className="view-switch">
+          <button className="export-btn" onClick={handleExport}>
+            Скачать задачи в CSV
+          </button>
           <button
             className={view === 'table' ? 'active' : ''}
             onClick={() => changeView('table')}

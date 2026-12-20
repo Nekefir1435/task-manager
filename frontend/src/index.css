@@ -29,6 +29,13 @@ body.dark {
   --danger: #d9534f;
 }
 
+/* Плавный переход между светлой и тёмной темой.
+   Цвет фона, текста и рамок меняется не мгновенно, а за 0.3 секунды */
+body,
+body * {
+  transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+}
+
 .container {
   max-width: 900px;
   margin: 30px auto;
@@ -227,4 +234,11 @@ h1 {
   color: var(--text);
   border: 1px solid var(--border);
   border-radius: 4px;
+}
+
+/* Кнопка выгрузки в CSV */
+.view-switch .export-btn {
+  margin-right: 10px;
+  border-color: #3aa76d;
+  color: #3aa76d;
 }

@@ -9,6 +9,7 @@
 
 import csv
 import os
+import sys
 import psycopg2
 
 # Настройки подключения к базе данных.
@@ -34,7 +35,8 @@ def main():
         )
     except Exception as error:
         print("Не удалось подключиться к базе данных:", error)
-        return
+        # Код 1 сообщает backend'у, что выгрузка не удалась
+        sys.exit(1)
 
     cursor = connection.cursor()
 
@@ -43,7 +45,8 @@ def main():
     tasks = cursor.fetchall()
 
     # Записываем в CSV
-    with open(OUTPUT_FILE, "w", newline="", encoding="utf-8") as file:
+    # utf-8-sig нужен, чтобы Excel правильно показывал русские буквы
+    with open(OUTPUT_FILE, "w", newline="", encoding="utf-8-sig") as file:
         writer = csv.writer(file)
         # Заголовок таблицы
         writer.writerow(["id", "title", "description", "status", "created_at"])
