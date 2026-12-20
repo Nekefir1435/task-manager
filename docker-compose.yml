@@ -1,0 +1,69 @@
+# Запуск всего проекта одной командой: docker compose up --build
+services:
+  # База данных PostgreSQL
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: task_manager
+    ports:
+      # Снаружи порт 5433, чтобы не конфликтовать с PostgreSQL на компьютере
+      - "5433:5432"
+    volumes:
+      # SQL-скрипт выполняется автоматически при первом запуске базы
+      - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql
+      # Данные базы сохраняются между перезапусками
+      - db_data:/var/lib/postgresql/data
+    healthcheck:
+      # Проверка, что база готова принимать подключения
+      test: ["CMD-SHELL", "pg_isready -U postgres -d task_manager"]
+      interval: 3s
+      timeout: 3s
+      retries: 10
+
+  # Backend на Node.js + Express
+  backend:
+    build: ./backend
+    environment:
+      PORT: 5000
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_USER: postgres
+      DB_PASSWORD: postgres
+      DB_NAME: task_manager
+    ports:
+      - "5000:5000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # Frontend на React (собирается и раздаётся через nginx)
+  frontend:
+    build: ./frontend
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend
+
+  # Python-скрипт экспорта в CSV. Запускается отдельно:
+  # docker compose run --rm export
+  export:
+    build: ./python
+    environment:
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_USER: postgres
+      DB_PASSWORD: postgres
+      DB_NAME: task_manager
+    volumes:
+      # tasks.csv появится в папке python на компьютере
+      - ./python:/app
+    depends_on:
+      db:
+        condition: service_healthy
+    profiles:
+      - tools
+
+volumes:
+  db_data:
