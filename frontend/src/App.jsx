@@ -1,11 +1,17 @@
 import { useEffect, useState } from 'react';
 import TaskForm from './components/TaskForm';
 import TaskTable from './components/TaskTable';
+import TaskCards from './components/TaskCards';
+import StatusFilter from './components/StatusFilter';
 import { getTasks, createTask, updateTaskStatus, deleteTask } from './api';
 
 function App() {
   const [tasks, setTasks] = useState([]);
   const [error, setError] = useState('');
+  // Какой статус сейчас выбран в фильтре ('all' — показываем все)
+  const [filter, setFilter] = useState('all');
+  // Вид списка: 'table' или 'cards'. Тоже запоминаем в localStorage
+  const [view, setView] = useState(localStorage.getItem('view') || 'table');
   // Тему запоминаем в localStorage, чтобы она не сбрасывалась после обновления страницы
   const [darkTheme, setDarkTheme] = useState(localStorage.getItem('theme') === 'dark');
 
@@ -24,6 +30,16 @@ function App() {
       localStorage.setItem('theme', 'light');
     }
   }, [darkTheme]);
+
+  function changeView(newView) {
+    setView(newView);
+    localStorage.setItem('view', newView);
+  }
+
+  // Задачи, которые проходят через выбранный фильтр
+  const visibleTasks = filter === 'all'
+    ? tasks
+    : tasks.filter((task) => task.status === filter);
 
   async function loadTasks() {
     try {
@@ -79,12 +95,39 @@ function App() {
 
       <TaskForm onAdd={handleAdd} />
 
-      <h2>Список задач</h2>
-      <TaskTable
-        tasks={tasks}
-        onStatusChange={handleStatusChange}
-        onDelete={handleDelete}
-      />
+      <div className="list-header">
+        <h2>Список задач</h2>
+        <div className="view-switch">
+          <button
+            className={view === 'table' ? 'active' : ''}
+            onClick={() => changeView('table')}
+          >
+            Таблица
+          </button>
+          <button
+            className={view === 'cards' ? 'active' : ''}
+            onClick={() => changeView('cards')}
+          >
+            Карточки
+          </button>
+        </div>
+      </div>
+
+      <StatusFilter tasks={tasks} current={filter} onChange={setFilter} />
+
+      {view === 'table' ? (
+        <TaskTable
+          tasks={visibleTasks}
+          onStatusChange={handleStatusChange}
+          onDelete={handleDelete}
+        />
+      ) : (
+        <TaskCards
+          tasks={visibleTasks}
+          onStatusChange={handleStatusChange}
+          onDelete={handleDelete}
+        />
+      )}
 
       <p className="footer">
         Работа выполнена студентом группы ИСИП 24-9-2 Прохоренко Сергеем Викторовичем для компании «Е-Софт»
