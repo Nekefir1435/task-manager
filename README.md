@@ -13,7 +13,7 @@
 ## Структура проекта
 
 ```
-SurvivalGame/
+task-manager/
 ├── backend/      — сервер Node.js (REST API)
 ├── frontend/     — приложение на React
 ├── database/     — SQL-скрипт для создания таблицы
